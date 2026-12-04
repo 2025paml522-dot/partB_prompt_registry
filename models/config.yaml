@@ -1,0 +1,52 @@
+# Models evaluated in Part B – open-weight only (Qwen, DeepSeek, gpt-oss).
+# qwen3:8b and deepseek-r1:8b ran on local Ollama (CPU); gpt-oss-20b ran on the Groq hosted API
+# (openai/gpt-oss-20b, mapped to the registry variant gpt-oss:20b with --registry-model).
+# Quantisation and parameter size are read automatically from Ollama (/api/show) and written to every
+# results file; hardware (CPU/RAM/GPU) is recorded by eval/evaluate.py as well.
+provider:
+  name: ollama
+  host: http://localhost:11434
+  timeout_s: 1800
+
+models:
+  qwen3:8b:
+    family: qwen
+    hf_tokenizer: Qwen/Qwen3-8B
+    licence: Apache-2.0
+    context: 40960
+    notes: hybrid reasoning model; thinking disabled through the registry variant (think=false)
+  deepseek-r1:8b:
+    family: deepseek
+    hf_tokenizer: deepseek-ai/DeepSeek-R1-0528-Qwen3-8B
+    licence: MIT
+    context: 131072
+    notes: reasoning (distilled) model; emits <think>...</think>, stripped before parsing
+  gpt-oss:20b:
+    family: openai
+    hf_tokenizer: openai/gpt-oss-20b
+    licence: Apache-2.0
+    context: 131072
+    notes: MoE 21B (3.6B active), MXFP4; reasoning effort set per prompt (low/medium); needs ~14 GB RAM/VRAM
+    hosted:
+      provider: groq                 # OpenAI-compatible endpoint https://api.groq.com/openai/v1
+      model_id: openai/gpt-oss-20b
+      api_key_env: GROQ_API_KEY      # set in the terminal only; never stored in the repo
+      quantisation: provider default (not published per request)
+  # optional 4th model if time allows (smaller Qwen for routing-type prompts)
+  qwen3:4b:
+    family: qwen
+    hf_tokenizer: Qwen/Qwen3-4B
+    licence: Apache-2.0
+    context: 40960
+    notes: optional – candidate for the cheap/fast classifier
+
+judge:
+  model: qwen3:8b             # also run with --judge deepseek-r1:8b; both calibrated in eval/calibrate_judge.py. LLM-as-judge for the RCA rubric (allowed model; already loaded on CPU); calibrate on >=5 human-scored cases
+  fallback: gpt-oss:20b
+
+# Cost estimate. Local inference has no per-token price; to discuss a hosted migration fill in USD per
+# 1M tokens from the provider's pricing page on the day you write the report (do not guess).
+hosted_price_usd_per_mtok:
+  qwen3:8b: {input: null, output: null, provider: ""}
+  deepseek-r1:8b: {input: null, output: null, provider: ""}
+  gpt-oss:20b: {input: null, output: null, provider: ""}

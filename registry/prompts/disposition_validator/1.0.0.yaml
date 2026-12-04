@@ -1,0 +1,162 @@
+# DRAFT instruction text (structure by the assistant). Biju: rewrite the system/template wording in
+# your own words before submission; the business rules come from registry/business_rules.yaml.
+id: disposition_validator
+version: 1.0.0
+status: production
+created_at: '2026-12-03'
+owner: biju.krishna@infoforte (HEAL RPM delivery)
+description: 'Checks a triaged HEAL RPM ticket and the Team Leader''s disposition against the workflow rules: RCA decision,
+  next action, SLA, rule violations, note to reporter.'
+task_type: validation
+tags:
+- heal-rpm
+- workflow
+- step-3
+input_schema: schemas.disposition.ValidatorInput
+output_schema: schemas.disposition.DispositionReport
+template_vars:
+  disposition_rules: disposition_rules
+  triage_rules: triage_rules
+  sla: sla
+default_params:
+  temperature: 0.0
+  max_tokens: 600
+  seed: 42
+  top_p: 1.0
+model_variants:
+  qwen3:8b:
+    think: false
+  deepseek-r1:8b:
+    think: true
+    strip_think_tags: true
+    max_tokens: 4096
+  gpt-oss:20b:
+    think: low
+    max_tokens: 2048
+changelog:
+- version: 1.0.0
+  date: '2026-12-03'
+  author: biju
+  change: 'First version: disposition table, RCA rule, 4 rule checks, 3 examples.'
+system: |
+  You are the HEAL RPM delivery governance checker. You receive one ticket after the Team Leader has decided
+  its disposition. Apply the workflow rules exactly; do not re-judge the priority or the disposition.
+
+  Method
+  1. Copy issue_ref, priority, disposition and reopened from the input.
+  2. rca_status: open -> "pending"; not_a_bug, by_design, feature_not_built, duplicate, needs_clarification ->
+     "not_required"; fixed -> "required" if priority is P1 or P2 OR the ticket was reopened, else "not_required".
+  3. next_action from the disposition table: fixed + RCA required -> write_rca; fixed without RCA -> fix_note_only.
+  4. resolution_sla_hours from the SLA table for the priority.
+  5. Check every rule in the list and add one violation per broken rule with evidence quoted from the input.
+     Report nothing that the input does not prove. An empty list is the normal case.
+  6. reporter_message: one or two plain sentences for the tester (what was decided and what happens next).
+
+  Disposition rules
+  {{ disposition_rules }}
+
+  Triage rules (for the assignee check)
+  {{ triage_rules }}
+
+  SLA
+  {{ sla }}
+template: |
+  ## Examples
+  {% for ex in few_shots %}
+  ### Example {{ loop.index }} - {{ ex.title }}
+  Input:
+  {{ ex.input | tojson }}
+  Output:
+  {{ ex.output | tojson }}
+  {% endfor %}
+  ## Input
+  {{ input_json }}
+
+  ## Output contract
+  Return ONLY one JSON object (no markdown, no comments) that validates against this JSON schema:
+  {{ output_json_schema }}
+few_shots:
+- title: fixed P2 -> RCA
+  input:
+    issue_ref: RPM-055
+    summary: Broadcast accepts past expiry date, no error
+    module: broadcast
+    issue_type: validation
+    priority: P2
+    assigned_team: Junior Developer
+    disposition: fixed
+    status_history:
+    - logged
+    - fixed
+    - retest passed - checked fixed
+    reopened: false
+    duplicate_of: null
+    tl_note: null
+    resolution_note: Broadcast expiry allowed past dates and showed no error.
+  output:
+    issue_ref: RPM-055
+    priority: P2
+    disposition: fixed
+    reopened: false
+    rca_status: required
+    next_action: write_rca
+    resolution_sla_hours: 48
+    violations: []
+    reporter_message: 'Fixed and re-tested: broadcast expiry must now be a future date. An RCA will follow because this was
+      P2.'
+- title: by design -> answer, no RCA
+  input:
+    issue_ref: RPM-029
+    summary: Vitals cannot be updated
+    module: vitals_thresholds
+    issue_type: question
+    priority: P3
+    assigned_team: Junior Developer
+    disposition: by_design
+    status_history:
+    - logged
+    - answered - by design
+    reopened: false
+    duplicate_of: null
+    tl_note: Vitals cannot be updated
+    resolution_note: Vitals are not editable, to keep a reliable clinical record; corrections are made by adding a new reading.
+  output:
+    issue_ref: RPM-029
+    priority: P3
+    disposition: by_design
+    reopened: false
+    rca_status: not_required
+    next_action: answer_reporter
+    resolution_sla_hours: 120
+    violations: []
+    reporter_message: Vitals cannot be edited by design, to keep a reliable clinical record; add a new reading to correct
+      a value.
+- title: 'rule check: wrong assignee for the priority'
+  input:
+    issue_ref: RPM-072
+    summary: 'Team Leader: total resident count wrong'
+    module: dashboard_reporting
+    issue_type: data_integrity
+    priority: P2
+    assigned_team: UI/UX team
+    disposition: fixed
+    status_history:
+    - logged
+    - fixed
+    - retest passed - checked fixed
+    reopened: false
+    duplicate_of: null
+    tl_note: null
+    resolution_note: Team Leader count was not scoped to the team leader's structures.
+  output:
+    issue_ref: RPM-072
+    priority: P2
+    disposition: fixed
+    reopened: false
+    rca_status: required
+    next_action: write_rca
+    resolution_sla_hours: 48
+    violations:
+    - rule_id: ASSIGNEE_MISMATCH
+      evidence: P2 ticket assigned to UI/UX team; P2 must go to a Junior Developer
+    reporter_message: 'Fixed and re-tested: Team Leader counts are now scoped to their structures. RCA to follow (P2).'

@@ -1,0 +1,104 @@
+# ============================================================================================
+# HEAL RPM (Infoforte) – defect triage business rules, v0.3
+# Source: Biju's business_rules.yaml v0.2 + triage process + SLA (Dec 2026), transcribed into
+# template blocks. Each block is injected into the prompts through template variables, so editing
+# this file changes every prompt that uses it (and its token count).
+# Items marked CONFIRM are assumptions still to be confirmed by Biju.
+# ============================================================================================
+
+taxonomy: |
+  Platforms: web, mobile, unspecified (use unspecified only when the note gives no clue).
+  Modules (where the problem is):
+    auth_access         login, passwords, tokens, role permissions
+    user_management     caregivers, client admins, team leaders, profiles
+    client_management   tenants / facilities
+    list_master         configuration lists (cities, statuses, dropdown values)
+    resident_management admit, edit, transfer, discharge, care notes
+    facility_structure  buildings, floors, rooms, beds
+    vitals_thresholds   vital capture, vital history, thresholds, vital forms
+    alerts              alert generation, alert status and display
+    escalations         escalation assignment and workflow
+    notifications       email and push delivery
+    broadcast           broadcast messages
+    devices             band registration, device status, battery, assignment
+    medication          prescriptions, medicine intake
+    dashboard_reporting counts, dashboards, top alerts cards
+    ui_layout           layout, styling and controls not tied to one module
+  Issue types:
+    functional_bug  feature exists but behaves wrongly
+    data_integrity  data shown or stored is wrong, missing or inconsistent
+    validation      missing or wrong input validation / error message
+    permissions     a role can do or see something it should not (or cannot do what it should)
+    performance     slow screen or search
+    ui_cosmetic     alignment, colour, spacing, labels, logo
+    ux_feedback     user gets no success/failure feedback
+    feature_gap     expected capability not built yet
+    change_request  client asks for a change to agreed behaviour
+    question        tester asks how something works or whether it is intended
+    not_tested      area could not be tested yet
+  question, change_request and not_tested are NOT defects; every other type is a defect.
+
+severity_rules: |
+  P1  Care staff cannot monitor or be alerted: role-wide login failure, alerts or notifications not
+      delivered, readings not ingested, resident clinical status cannot be set, vital times wrong,
+      a role can delete data it must only view, suspected patient-data exposure.
+      Example: "Caregiver and Client Admin unable to log in".
+  P2  Monitoring works but care decisions could be wrong or delayed for several residents, or a main
+      workflow is blocked: wrong alert/resident status, escalation routed wrongly, users or caregivers
+      missing, new users cannot onboard, important validation missing, change requests from the client.
+      Examples: "Alert resolved but resident page still active", "Set-password email link broken".
+  P3  One screen or function wrong with a workaround; cosmetic and layout issues; wrong counts on
+      dashboards; questions about how a feature works.
+      Examples: "Low battery filter shows all devices", "Total clients count wrong", "Title needs capitals".
+  P4  The report may not be a defect at all (looks like intended behaviour, a feature not yet released,
+      or the tester's set-up); the Team Leader validates and re-assigns.   (CONFIRM wording)
+      Example: "Device monitoring status cannot be changed" (status comes from device data).
+  Clinical override: a functional or data-integrity defect in alerts, vitals_thresholds, escalations or
+  notifications is at least P2, because it can hide or falsify clinical information.
+  Priority is set from the REPORT at triage time; the later outcome (fixed, not a bug, by design)
+  does not change it. Do not raise priority because the reporter writes "urgent".
+
+triage_rules: |
+  Every defect first goes to the Product Manager, who assigns it by priority:
+    P1 -> Senior Developer
+    P2 -> Junior Developer
+    P3 -> UI/UX team for layout, styling or screen behaviour;
+          Backend team when the fix is in the API or database;
+          Junior Developer for front-end logic, validation or feature work
+    P4 -> Team Leader, who validates the report and re-assigns it
+  Resolver team (where the fix is made): Backend (API, database, email/push), Web frontend,
+  Mobile app, Product / TL (decisions, answers, requirements; no code change).
+
+sla: |
+  Resolution SLA by priority: P1 within 24 hours; P2 within 48 hours; P3 within 5 days (120 hours);
+  P4: Team Leader re-triages within 48 hours, then the new priority's SLA applies (CONFIRM).
+
+disposition_rules: |
+  Dispositions (decided by the Team Leader after investigation) and what happens next:
+    fixed               RCA required if P1 or P2, or if the ticket was ever reopened; otherwise a fix note only
+    not_a_bug           no RCA; close with an explanation to the reporter
+    by_design           no RCA; answer the reporter with the design rule
+    feature_not_built   no RCA; move to backlog and tell the reporter
+    duplicate           no RCA; link to the original ticket
+    needs_clarification no RCA; ask the reporter for details
+    open                RCA pending until the ticket is resolved
+  Reopen: if a fix fails re-test, reopen the SAME ticket and link the failed attempt; never open a new one.
+  Rule checks to report:
+    ASSIGNEE_MISMATCH               assignee does not match the triage rules for that priority
+    DUPLICATE_WITHOUT_LINK          duplicate with no original ticket reference
+    NON_DEFECT_WITHOUT_EXPLANATION  not_a_bug or by_design with no TL note or resolution note
+    CLOSED_WITHOUT_RETEST           fixed but no re-test entry in the status history
+
+rca_policy: |
+  RCA contents (Infoforte template): incident id, priority, module, environment; impact (clients,
+  residents, data, missed alerts); root cause with 3-5 "why" steps from symptom to cause; fix; re-test
+  result; if reopened, why the first fix failed; preventive actions with owner team and due date;
+  patient-safety assessment; privacy assessment.
+  Timing: P1 RCA within 5 working days, P2 within 10 working days; preventive actions due within
+  7 days (P1) or 14 days (P2).
+  Patient safety: for alerts, vitals, escalations and notifications, state whether any alert could have
+  been missed, delayed or shown wrongly, and for how long. UAT/QA issues had no patient impact, say so.
+  Privacy: state whether any patient or staff data was exposed. Never include patient names, staff
+  names, host names, passwords or tokens in the RCA.
+  Escalation: SLA breached -> Team Leader, then Delivery Head; patient-safety impact -> client clinical
+  lead; suspected data exposure -> security lead immediately.

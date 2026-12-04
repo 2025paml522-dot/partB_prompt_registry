@@ -1,0 +1,60 @@
+# DRAFT instruction text (structure by the assistant). Biju: rewrite the system/template wording in
+# your own words before submission; the business rules come from registry/business_rules.yaml.
+id: issue_classifier
+created_at: '2026-12-03'
+owner: biju.krishna@infoforte (HEAL RPM delivery)
+description: Sets priority, Product-Manager assignment, resolver team, SLA and clinical-safety flag for a normalised HEAL
+  RPM issue.
+task_type: classification
+tags:
+- heal-rpm
+- triage
+- step-2
+input_schema: schemas.triage.ClassifierInput
+output_schema: schemas.triage.Triage
+default_params:
+  temperature: 0.0
+  max_tokens: 500
+  seed: 42
+  top_p: 1.0
+model_variants:
+  qwen3:8b:
+    think: false
+  deepseek-r1:8b:
+    think: true
+    strip_think_tags: true
+    max_tokens: 4096
+  gpt-oss:20b:
+    think: low
+    max_tokens: 2048
+version: 1.0.0
+status: deprecated
+template_vars:
+  severity_rules: severity_rules
+  sla: sla
+changelog:
+- version: 1.0.0
+  date: '2026-12-03'
+  author: biju
+  change: 'Zero-shot: severity rules and SLA only; assignment rule written inline.'
+system: |
+  You triage defects for HEAL RPM, a remote patient monitoring product. For each issue decide its priority,
+  who it is assigned to, which team fixes it, its resolution SLA and whether it is clinically sensitive.
+
+  Assignment: P1 goes to the Senior Developer, P2 to a Junior Developer, P3 to the UI/UX team, the Backend team or
+  a Junior Developer depending on the work, P4 to the Team Leader. Resolver team is Backend, Web frontend, Mobile app
+  or Product / TL. Copy issue_ref, module and issue_type from the input.
+
+  Severity rules
+  {{ severity_rules }}
+
+  SLA
+  {{ sla }}
+template: |
+  ## Input
+  {{ input_json }}
+
+  ## Output contract
+  Return ONLY one JSON object (no markdown) that validates against this JSON schema:
+  {{ output_json_schema }}
+few_shots: []

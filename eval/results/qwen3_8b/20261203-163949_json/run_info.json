@@ -1,0 +1,29 @@
+{
+  "model": "qwen3:8b",
+  "model_info": {
+    "parameter_size": "8.2B",
+    "quantization": "Q4_K_M",
+    "family": "qwen3",
+    "format": "gguf"
+  },
+  "hardware": {
+    "os": "Windows-10-10.0.26300-SP0",
+    "cpu": "Intel64 Family 6 Model 140 Stepping 1, GenuineIntel",
+    "cpu_count": 8,
+    "ram_gb": 17.0,
+    "gpu": "none"
+  },
+  "versions": {
+    "disposition_validator": "1.0.0",
+    "issue_classifier": "1.1.0",
+    "issue_normaliser": "1.0.0",
+    "rca_writer": "1.0.0"
+  },
+  "decoding": "json",
+  "argv": [
+    "eval/evaluate.py",
+    "--model",
+    "qwen3:8b",
+    "--no-judge"
+  ]
+}

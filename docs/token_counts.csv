@@ -1,0 +1,6 @@
+prompt_id,version,status,role,static_tokens,rendered_with_example_input,few_shots,input_schema,output_schema,tokenizer
+disposition_validator,1.0.0,production,validation,1827,1961,3,ValidatorInput,DispositionReport,approx chars/4 (NOT for the report)
+issue_classifier,1.0.0,deprecated,classification,1027,1099,0,ClassifierInput,Triage,approx chars/4 (NOT for the report)
+issue_classifier,1.1.0,production,classification,2174,2246,4,ClassifierInput,Triage,approx chars/4 (NOT for the report)
+issue_normaliser,1.0.0,production,extraction,1532,1568,3,NormaliserInput,NormalisedIssue,approx chars/4 (NOT for the report)
+rca_writer,1.0.0,production,generation,2317,2478,1,RCAInput,RCAReport,approx chars/4 (NOT for the report)

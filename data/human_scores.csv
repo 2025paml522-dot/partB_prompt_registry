@@ -1,0 +1,7 @@
+case_id,model,human_score,notes
+R1,qwen3:8b,5
+R2,qwen3:8b,5
+R3,qwen3:8b,4
+R4,qwen3:8b,5
+R5,qwen3:8b,5
+R6,qwen3:8b,4

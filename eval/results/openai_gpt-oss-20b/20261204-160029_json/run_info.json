@@ -1,0 +1,31 @@
+{
+  "model": "openai/gpt-oss-20b",
+  "model_info": {
+    "parameter_size": "hosted",
+    "quantization": "groq hosted (provider default)",
+    "family": "openai/gpt-oss-20b"
+  },
+  "hardware": {
+    "os": "Windows-10-10.0.26300-SP0",
+    "cpu": "Intel64 Family 6 Model 140 Stepping 1, GenuineIntel",
+    "cpu_count": 8,
+    "ram_gb": 17.0,
+    "gpu": "none"
+  },
+  "versions": {
+    "rca_writer": "1.0.0"
+  },
+  "decoding": "json",
+  "argv": [
+    "eval\\evaluate.py",
+    "--provider",
+    "groq",
+    "--model",
+    "openai/gpt-oss-20b",
+    "--registry-model",
+    "gpt-oss:20b",
+    "--prompts",
+    "rca_writer",
+    "--no-judge"
+  ]
+}

@@ -1,0 +1,7 @@
+case_id,model,human_score,notes,judge_score,judge_reason,run,abs_err
+R1,qwen3:8b,5,,5,"Accurate, logical why-chain, specific actions, proper safety/privacy.",20261204-080817_json,0
+R2,qwen3:8b,5,,5,"Accurate, logical why-chain, specific actions, safety/privacy assessed.",20261204-080817_json,0
+R3,qwen3:8b,4,,5,"Accurate root cause, logical why-chain, specific owned actions.",20261204-080817_json,1
+R4,qwen3:8b,5,,5,"Accurate root cause, logical why-chain, specific owned action, proper safety/privacy.",20261204-080817_json,0
+R5,qwen3:8b,5,,5,"Accurate, logical why-chain, specific actions, safety/privacy assessed.",20261204-080817_json,0
+R6,qwen3:8b,4,,5,"Accurate root cause, specific fix, owned preventive action, correct safety/privacy assessments.",20261204-080817_json,1
